@@ -1,0 +1,4 @@
+garminconnect==0.3.22
+polyline==2.0.5
+defusedxml==0.7.1
+cryptography==51.0.1

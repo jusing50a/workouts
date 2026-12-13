@@ -1,0 +1,90 @@
+name: Garmin and Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 0,12 * * *'
+  workflow_dispatch:
+    inputs:
+      sync:
+        description: Fetch new Garmin activities
+        type: boolean
+        default: true
+concurrency:
+  group: workouts-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r cloud/requirements.txt
+      - name: Refresh encrypted history
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
+        run: |
+          if [[ -z "$GARMIN_EMAIL" || -z "$GARMIN_PASSWORD" || -z "$DASHBOARD_KEY" ]]; then
+            echo "::error::Configure Garmin and dashboard secrets first."
+            exit 1
+          fi
+          python cloud/pages.py
+      - name: Save only encrypted changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/activities.enc; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/activities.enc
+          git commit -m "Update encrypted activities"
+          gh auth setup-git
+          git push origin HEAD:main
+  build:
+    needs: sync
+    if: always() && (needs.sync.result == 'success' || needs.sync.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global pnpm@10.32.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          PATH_PREFIX: /${{ github.event.repository.name }}
+      - run: test -s dist/activities.enc && test ! -f dist/activities.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

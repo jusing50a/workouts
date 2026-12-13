@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.pyc
+.DS_Store
+.env*
+activities*.json
+.venv/
+account/
