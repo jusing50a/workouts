@@ -75,7 +75,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r cloud/requirements.txt
-      - name: Export public workout summaries
+      - name: Publish full workout records
         env:
           DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
         run: |

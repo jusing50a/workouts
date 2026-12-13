@@ -289,6 +289,8 @@ export function TracksPage({ activities, filter, onBack, onSelectActivity }: Tra
               <p className="text-xs font-semibold truncate mb-0.5">{selectedActivity.name}</p>
               <p className="text-[10px] text-[var(--color-muted)] mb-2">
                 {new Date(selectedActivity.start_date_local).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                {' '}
+                {new Date(selectedActivity.start_date_local).toLocaleTimeString(locale === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 <div>

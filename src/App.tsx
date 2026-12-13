@@ -20,7 +20,7 @@ import { ChinaMap } from './components/ChinaMap'
 // Group indoor cycling with rides while preserving the source records.
 export function prepareActivities(rawActivities: Activity[]): Activity[] {
   return rawActivities.map(a => a.type === 'VirtualRide'
-  ? { ...a, type: 'Ride', name: '虚拟骑行 / ' + a.name }
+  ? { ...a, type: 'Ride' }
   : a)
 }
 

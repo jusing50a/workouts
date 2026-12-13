@@ -251,12 +251,14 @@ export function ActivityLog({ activities, years, year, setYear, selectedActivity
               {isGym ? (
                 <>
                   <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="duration" />{t('duration')}</span></th>
+                  <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="hr" />{t('hr')}</span></th>
                 </>
               ) : (
                 <>
                   <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="distance" />{t('distance')}</span></th>
                   <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="duration" />{t('duration')}</span></th>
                   <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="pace" />{t('pace')}</span></th>
+                  <th className="pb-3 font-medium"><span className="inline-flex items-center gap-1"><HeaderIcon kind="hr" />{t('hr')}</span></th>
                 </>
               )}
             </tr>
@@ -274,7 +276,7 @@ export function ActivityLog({ activities, years, year, setYear, selectedActivity
               >
                 <td className="py-3 text-[var(--color-muted)]">
                   <div className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="tabular-nums">{a.start_date_local.slice(0, 10)}</span>
+                    <span className="tabular-nums">{a.start_date_local.slice(0, 16).replace('T', ' ')}</span>
                     {/* Fixed-width slot so rows without a track keep the same alignment */}
                     <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center">
                       {(() => {
@@ -315,6 +317,7 @@ export function ActivityLog({ activities, years, year, setYear, selectedActivity
                 {isGym ? (
                   <>
                     <td className="py-3 font-mono font-medium">{formatSecs(parseTimeSecs(a.moving_time))}</td>
+                    <td className="py-3 text-[var(--color-muted)]">{a.average_heartrate ? `${Math.round(a.average_heartrate)} bpm` : '--'}</td>
                   </>
                 ) : (
                   <>
@@ -329,6 +332,7 @@ export function ActivityLog({ activities, years, year, setYear, selectedActivity
                         ? (a.type === 'Run' ? formatPace(a.average_speed) : `${(a.average_speed * 3.6).toFixed(1)} km/h`)
                         : '--'}
                     </td>
+                    <td className="py-3 text-[var(--color-muted)]">{a.average_heartrate ? Math.round(a.average_heartrate) : '--'}</td>
                   </>
                 )}
               </tr>
