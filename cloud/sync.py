@@ -120,7 +120,7 @@ def run(mode):
             raise ValueError('invalid history')
         atomic(DATA, initial)
     rows = json.loads(DATA.read_text())
-    print(f'已载入 {len(rows)} 条，最近活动 {rows[-1]["start_date_local"]}', flush=True)
+    print(f'已载入 {len(rows)} 条', flush=True)
     if mode == 'status':
         return
     if PAUSE.exists() and time.time() < float(PAUSE.read_text()):

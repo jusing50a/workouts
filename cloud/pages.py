@@ -8,7 +8,7 @@ import tempfile
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import sync
 
-file = Path('public/activities.enc')
+file = Path('cloud/activities.enc')
 
 
 def seal(key, raw):

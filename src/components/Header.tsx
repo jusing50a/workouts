@@ -194,8 +194,7 @@ export function Header({ typeFilters, setTypeFilters, dark, toggleTheme, activit
             {locale === 'zh' ? 'EN' : '中'}
           </button>
 
-          
-          <button onClick={() => window.location.reload()} className="text-sm">{locale === "zh" ? "锁定" : "Lock"}</button>
+
         </div>
       </div>
     </header>
